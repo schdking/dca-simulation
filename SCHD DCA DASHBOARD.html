@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHD King - จำลองพอร์ต DCA สร้างอิสรภาพทางการเงิน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #E8A612;
+      border: 3px solid #1E293B;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+    .banner-gold {
+      background: linear-gradient(135deg, #E8A612 0%, #F2B728 55%, #E7A808 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header Banner (Yellow/Gold matching SCHD King Logo) -->
+  <header class="banner-gold text-slate-900 border-b-4 border-[#1E293B] shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center sm:text-left">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#E8A612] border-2 border-[#1E293B]/20 flex items-center justify-center shrink-0 shadow-lg overflow-hidden">
+          <img src="data:image/jpeg;base64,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" alt="SCHD King Logo" class="w-full h-full object-cover" />
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1E293B] text-[#FACC15] text-xs font-bold tracking-wide mb-1.5 shadow-sm">
+            <span>SCHD KING INTERACTIVE</span>
+            <span class="text-slate-300 font-normal">• Companion Tool</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">
+            จำลองพอร์ต DCA สร้างอิสรภาพทางการเงิน
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-800/90 font-medium mt-0.5">
+            ปรับสมมติฐานการลงทุนของคุณ เพื่อเห็นพลังของดอกเบี้ยทบต้นและเงินปันผลระยะยาว
+          </p>
+        </div>
+      </div>
+      <button onclick="resetToBookDefault()" class="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-[#FACC15] text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shrink-0 shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        รีเซ็ตค่ามาตรฐานในหนังสือ
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 space-y-6">
+
+    <!-- 3-Slot Asset Selector -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">เลือกสมมติฐานหรือสินทรัพย์อ้างอิง (หรือปรับ ER &amp; Yield เองด้านล่าง)</h2>
+          <p class="text-xs text-slate-500">คลิกเลือก SCHD ตามกรอบสมมติฐาน หรือเลือกสินทรัพย์อื่นจาก Dropdown</p>
+        </div>
+        <span id="activePresetBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300 self-start sm:self-auto">
+          กำลังจำลอง: SCHD Forward Test (ER 8.90% | Yield 3.15%)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="presetCards">
+        <!-- Slot 1: SCHD Historical Conservative -->
+        <button type="button" id="slot1Btn" data-label="SCHD ย้อนหลัง (อนุรักษนิยม)" data-er="10.0" data-yield="3.15"
+          class="slot-card flex flex-col items-start justify-between p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition text-left">
+          <div class="w-full flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-sm text-slate-900">SCHD ย้อนหลัง (อนุรักษนิยม)</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Historical</span>
+          </div>
+          <div class="text-xs text-slate-600 mt-0.5">
+            ER <span class="font-bold text-[#EB5215]">10.00%</span> / ปี • Yield <span class="font-bold text-emerald-700">3.15%</span>
+          </div>
+        </button>
+
+        <!-- Slot 2: SCHD Forward Test (Default active on load) -->
+        <button type="button" id="slot2Btn" data-label="SCHD Forward Test" data-er="8.9" data-yield="3.15"
+          class="slot-card active-slot flex flex-col items-start justify-between p-3.5 rounded-xl border-2 border-[#E8A612] bg-amber-50/70 transition text-left">
+          <div class="w-full flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-sm text-slate-900">SCHD Forward Test</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">ค่าเริ่มต้น</span>
+          </div>
+          <div class="text-xs text-slate-700 mt-0.5">
+            ER <span class="font-bold text-[#EB5215]">8.90%</span> / ปี • Yield <span class="font-bold text-emerald-700">3.15%</span>
+          </div>
+        </button>
+
+        <!-- Slot 3: Dropdown for Other Assets -->
+        <div id="slot3Card" class="slot-card flex flex-col justify-between p-3.5 rounded-xl border border-slate-200 bg-white transition">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="otherAssetSelect" class="font-bold text-sm text-slate-900">สินทรัพย์อื่นๆ</label>
+            <span id="slot3MetaBadge" class="text-[11px] text-slate-500">เลือกสินทรัพย์</span>
+          </div>
+          <select id="otherAssetSelect"
+            class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:bg-white focus:outline-none">
+            <option value="" disabled selected>-- เลือกสินทรัพย์อื่นๆ --</option>
+            <option value="JEPI" data-er="7.0" data-yield="6.5">JEPI (ER 7.00% | Yield 6.50%)</option>
+            <option value="VNQ" data-er="6.75" data-yield="4.0">VNQ (ER 6.75% | Yield 4.00%)</option>
+            <option value="TISCO" data-er="7.5" data-yield="6.0">TISCO (ER 7.50% | Yield 6.00%)</option>
+            <option value="VOO" data-er="8.0" data-yield="1.2">VOO (ER 8.00% | Yield 1.20%)</option>
+            <option value="QQQ" data-er="9.0" data-yield="0.6">QQQ (ER 9.00% | Yield 0.60%)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls + Summary Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Controls (5 cols) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#E8A612]"></span>
+            กำหนดแผนการลงทุนของคุณ
+          </h2>
+
+          <!-- Monthly DCA (Max 1,000,000) -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="monthlyInput" class="text-sm font-medium text-slate-700">เงินลงทุนต่อเดือน (DCA)</label>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+                <span class="text-xs text-slate-500">฿</span>
+                <input type="number" id="monthlyInput" value="8500" min="500" max="1000000" step="500"
+                  class="w-24 text-right font-bold text-blue-600 bg-transparent focus:outline-none text-sm" />
+              </div>
+            </div>
+            <input type="range" id="monthlySlider" min="1000" max="1000000" step="500" value="8500" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>฿1,000</span>
+              <span>฿1,000,000</span>
+            </div>
+          </div>
+
+          <!-- Initial Lump Sum -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="initialInput" class="text-sm font-medium text-slate-700">เงินลงทุนเริ่มต้น (ก้อนแรก)</label>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+                <span class="text-xs text-slate-500">฿</span>
+                <input type="number" id="initialInput" value="0" min="0" max="50000000" step="5000"
+                  class="w-24 text-right font-bold text-slate-800 bg-transparent focus:outline-none text-sm" />
+              </div>
+            </div>
+            <input type="range" id="initialSlider" min="0" max="5000000" step="10000" value="0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>฿0 (เริ่มจากศูนย์)</span>
+              <span>฿5,000,000</span>
+            </div>
+          </div>
+
+          <!-- Years -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="yearsInput" class="text-sm font-medium text-slate-700">ระยะเวลาลงทุน (ปี)</label>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+                <input type="number" id="yearsInput" value="30" min="1" max="50" step="1"
+                  class="w-14 text-right font-bold text-blue-600 bg-transparent focus:outline-none text-sm" />
+                <span class="text-xs text-slate-500">ปี</span>
+              </div>
+            </div>
+            <input type="range" id="yearsSlider" min="1" max="45" step="1" value="30" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>1 ปี</span>
+              <span>45 ปี</span>
+            </div>
+          </div>
+
+          <!-- Expected Return -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="rateInput" class="text-sm font-medium text-slate-700">ผลตอบแทนรวมคาดหวัง (ER ต่อปี)</label>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+                <input type="number" id="rateInput" value="8.9" min="1" max="20" step="0.05"
+                  class="w-16 text-right font-bold text-[#EB5215] bg-transparent focus:outline-none text-sm" />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+            <input type="range" id="rateSlider" min="2" max="20" step="0.1" value="8.9" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>2%</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <!-- Dividend Yield (%) -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="yieldInput" class="text-sm font-medium text-slate-700">อัตราเงินปันผล (Dividend Yield %)</label>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+                <input type="number" id="yieldInput" value="3.15" min="0" max="20" step="0.05"
+                  class="w-16 text-right font-bold text-emerald-600 bg-transparent focus:outline-none text-sm" />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+            <input type="range" id="yieldSlider" min="0" max="20" step="0.05" value="3.15" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>0%</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <!-- Stop DCA at Halfway Toggle -->
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-slate-900">
+                  หยุด DCA เมื่อครบครึ่งทาง
+                </div>
+                <p id="halfwaySubtext" class="text-xs text-slate-600 mt-0.5">
+                  เติมเงินถึงปีที่ <span class="font-bold text-blue-600">15</span> แล้วหยุดเติม ปล่อยให้ปันผลและดอกเบี้ยทบต้นทำงานต่อจนจบ
+                </p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="halfwayStopToggle" class="sr-only peer">
+                <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:bg-[#EB5215] shadow-inner"></div>
+              </label>
+            </div>
+            <div id="halfwayCompareBox" class="hidden pt-2 border-t border-amber-200/80 text-xs space-y-1.5">
+              <div class="flex justify-between items-center gap-2">
+                <span class="text-slate-600">ประหยัดเงินต้นในการ DCA:</span>
+                <span id="savedPrincipalText" class="font-bold text-emerald-700 shrink-0">฿0</span>
+              </div>
+              <div class="flex justify-between items-start gap-2">
+                <span class="text-slate-600 leading-snug">ส่วนต่างมูลค่าพอร์ตเทียบกับ DCA เต็มระยะเวลา<br><span class="text-[11px] text-slate-400">(มูลค่าพอร์ต DCAเต็มเวลา-ครึ่งทาง)</span>:</span>
+                <span id="fullDcaDiffText" class="font-bold text-[#EB5215] shrink-0">฿0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCHD King Quote Box -->
+        <div class="p-3.5 rounded-xl bg-slate-900 text-white border-l-4 border-[#E8A612]">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-[#FACC15] mb-1">
+            <span>👑 SCHD King Tip</span>
+          </div>
+          <p id="kingQuote" class="text-xs text-slate-200 leading-relaxed">
+            “ไม่ต้องรอให้รวยก่อนถึงจะเริ่มลงทุน แต่จงเริ่มลงทุนอย่างมีวินัยตั้งแต่วันนี้ แล้วปล่อยให้เวลาและเงินปันผลทำงานแทนคุณครับคุณ!”
+          </p>
+        </div>
+      </section>
+
+      <!-- Right Results & Chart (7 cols) -->
+      <section class="lg:col-span-7 flex flex-col space-y-5">
+
+        <!-- 3 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white rounded-2xl p-4 card-shadow relative overflow-hidden">
+            <div class="text-xs text-blue-100 font-medium">มูลค่าพอร์ตรวมปลายทาง</div>
+            <div id="totalValueDisplay" class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">฿13,654,128</div>
+            <div id="multiplierDisplay" class="text-[11px] text-amber-300 font-medium mt-1">เติบโต 4.46 เท่าของเงินต้น</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+            <div id="principalLabel" class="text-xs text-slate-500 font-medium">เงินต้นสะสมทั้งหมด</div>
+            <div id="totalPrincipalDisplay" class="text-lg sm:text-xl font-bold text-slate-800 mt-1">฿3,060,000</div>
+            <div id="principalPctDisplay" class="text-[11px] text-slate-400 mt-1">คิดเป็น 22.4% ของพอร์ตรวม</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+            <div class="text-xs text-slate-500 font-medium">กำไรทบต้น &amp; เงินปันผล</div>
+            <div id="totalGainDisplay" class="text-lg sm:text-xl font-bold text-emerald-600 mt-1">+฿10,594,128</div>
+            <div id="gainPctDisplay" class="text-[11px] text-emerald-600/80 font-medium mt-1">คิดเป็น 77.6% ของพอร์ตรวม</div>
+          </div>
+        </div>
+
+        <!-- Passive Cashflow Estimate Banner (Dynamic Dividend Yield) -->
+        <div class="bg-white rounded-2xl p-4 card-shadow border border-amber-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg shrink-0">
+              ฿
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-500">
+                ประมาณการกระแสเงินสดปันผล ณ ปีสุดท้าย (ที่ Dividend Yield <span id="yieldBannerLabel" class="text-emerald-700 font-bold">3.15%</span>)
+              </div>
+              <div class="text-sm text-slate-700 mt-0.5">
+                รับเงินปันผลเฉลี่ย <span id="monthlyDivDisplay" class="font-bold text-[#EB5215] text-base">฿39,825 / เดือน</span>
+                <span class="text-xs text-slate-400">(<span id="yearlyDivDisplay">฿477,894</span> / ปี) โดยไม่ต้องเสี่ยงขายหุ้นมาใช้จ่าย</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Growth Chart Card -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex-1 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-800">กราฟการเติบโตของพอร์ตแบบทบต้นรายปี</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-600">
+                <span class="w-3 h-3 rounded-sm bg-[#2563EB] inline-block"></span> มูลค่าพอร์ตรวม
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-600">
+                <span class="w-3 h-3 rounded-sm bg-[#E8A612] inline-block"></span> เงินต้นสะสม
+              </span>
+              <span id="stopChartLegend" class="hidden items-center gap-1.5 text-[#EB5215] font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#EB5215] inline-block"></span> จุดหยุดเติมเงิน DCA
+              </span>
+            </div>
+          </div>
+          <div class="relative w-full h-64 sm:h-72">
+            <canvas id="dcaChart"></canvas>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Yearly Breakdown Table -->
+    <section class="bg-white rounded-2xl card-shadow border border-slate-100 overflow-hidden">
+      <button onclick="toggleTable()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">ตารางสรุปตัวเลขรายปี (Yearly Breakdown)</h3>
+          <p class="text-xs text-slate-500">คลิกเพื่อดูรายละเอียดเงินต้น ผลตอบแทนสะสม มูลค่าพอร์ตรวม และเงินปันผลคาดการณ์รายปี</p>
+        </div>
+        <span id="tableToggleText" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">แสดงตาราง ▼</span>
+      </button>
+      <div id="tableWrapper" class="hidden border-t border-slate-100 overflow-x-auto max-h-80">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-50 text-slate-600 sticky top-0">
+            <tr>
+              <th class="py-2.5 px-4 font-semibold">ปีที่</th>
+              <th class="py-2.5 px-4 font-semibold">สถานะ</th>
+              <th class="py-2.5 px-4 font-semibold text-right">เงินต้นสะสม</th>
+              <th class="py-2.5 px-4 font-semibold text-right">กำไรทบต้นสะสม</th>
+              <th class="py-2.5 px-4 font-semibold text-right">ปันผลคาดการณ์/ปี</th>
+              <th class="py-2.5 px-4 font-semibold text-right">มูลค่าพอร์ตรวม</th>
+            </tr>
+          </thead>
+          <tbody id="yearlyTableBody" class="divide-y divide-slate-100 text-slate-700">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Disclaimer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 py-6 text-center space-y-2 border-t border-slate-200/70 mt-6">
+    <div class="flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+      <span>👑 SCHD King (@SCHDKing)</span>
+    </div>
+    <p class="text-[11px] text-slate-500 max-w-3xl mx-auto leading-relaxed">
+      <strong>ข้อจำกัดความรับผิดชอบ (Disclaimer):</strong> เครื่องมือนี้จัดทำขึ้นเพื่อประกอบการศึกษาและจำลองสมมติฐานทางการเงินจากหนังสือ <span class="font-semibold text-slate-700">“สร้างอิสรภาพทางการเงินด้วยกองทุน SCHD”</span> เท่านั้น มิใช่คำแนะนำในการลงทุน ผลการดำเนินงานในอดีตและตัวเลขผลตอบแทนคาดหวัง (Expected Return) ไม่ได้การันตีผลลัพธ์ในอนาคต การลงทุนมีความเสี่ยง โปรดศึกษาข้อมูลก่อนตัดสินใจลงทุน
+    </p>
+  </footer>
+
+  <script>
+    const monthlyInput = document.getElementById('monthlyInput');
+    const monthlySlider = document.getElementById('monthlySlider');
+    const initialInput = document.getElementById('initialInput');
+    const initialSlider = document.getElementById('initialSlider');
+    const yearsInput = document.getElementById('yearsInput');
+    const yearsSlider = document.getElementById('yearsSlider');
+    const rateInput = document.getElementById('rateInput');
+    const rateSlider = document.getElementById('rateSlider');
+    const yieldInput = document.getElementById('yieldInput');
+    const yieldSlider = document.getElementById('yieldSlider');
+    const halfwayStopToggle = document.getElementById('halfwayStopToggle');
+
+    const slot1Btn = document.getElementById('slot1Btn');
+    const slot2Btn = document.getElementById('slot2Btn');
+    const slot3Card = document.getElementById('slot3Card');
+    const otherAssetSelect = document.getElementById('otherAssetSelect');
+    const activePresetBadge = document.getElementById('activePresetBadge');
+    const slot3MetaBadge = document.getElementById('slot3MetaBadge');
+
+    let dcaChart = null;
+    let activeSlotKey = 'slot2';
+
+    function formatTHB(num) {
+      return '฿' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function setActiveSlotUI(slotKey, badgeText) {
+      activeSlotKey = slotKey;
+
+      [slot1Btn, slot2Btn].forEach(btn => {
+        btn.classList.remove('active-slot', 'border-2', 'border-[#E8A612]', 'bg-amber-50/70');
+        btn.classList.add('border', 'border-slate-200', 'bg-white');
+      });
+      slot3Card.classList.remove('active-slot', 'border-2', 'border-[#E8A612]', 'bg-amber-50/70');
+      slot3Card.classList.add('border', 'border-slate-200', 'bg-white');
+
+      if (slotKey === 'slot1') {
+        slot1Btn.classList.remove('border', 'border-slate-200', 'bg-white');
+        slot1Btn.classList.add('active-slot', 'border-2', 'border-[#E8A612]', 'bg-amber-50/70');
+        otherAssetSelect.selectedIndex = 0;
+        slot3MetaBadge.textContent = 'เลือกสินทรัพย์';
+      } else if (slotKey === 'slot2') {
+        slot2Btn.classList.remove('border', 'border-slate-200', 'bg-white');
+        slot2Btn.classList.add('active-slot', 'border-2', 'border-[#E8A612]', 'bg-amber-50/70');
+        otherAssetSelect.selectedIndex = 0;
+        slot3MetaBadge.textContent = 'เลือกสินทรัพย์';
+      } else if (slotKey === 'slot3') {
+        slot3Card.classList.remove('border', 'border-slate-200', 'bg-white');
+        slot3Card.classList.add('active-slot', 'border-2', 'border-[#E8A612]', 'bg-amber-50/70');
+      }
+
+      const rateVal = parseFloat(rateInput.value) || 0;
+      const yieldVal = parseFloat(yieldInput.value) || 0;
+      if (badgeText) {
+        activePresetBadge.textContent = badgeText;
+      } else {
+        activePresetBadge.textContent = `กำลังจำลอง: กำหนดเอง (ER ${rateVal.toFixed(2)}% | Yield ${yieldVal.toFixed(2)}%)`;
+      }
+    }
+
+    function syncSlotHighlightFromInputs() {
+      const rateVal = parseFloat(rateInput.value) || 0;
+      const yieldVal = parseFloat(yieldInput.value) || 0;
+
+      if (Math.abs(rateVal - 10.0) < 0.01 && Math.abs(yieldVal - 3.15) < 0.01) {
+        setActiveSlotUI('slot1', `กำลังจำลอง: SCHD ย้อนหลัง (อนุรักษนิยม) (ER 10.00% | Yield 3.15%)`);
+      } else if (Math.abs(rateVal - 8.9) < 0.01 && Math.abs(yieldVal - 3.15) < 0.01) {
+        setActiveSlotUI('slot2', `กำลังจำลอง: SCHD Forward Test (ER 8.90% | Yield 3.15%)`);
+      } else {
+        setActiveSlotUI(activeSlotKey === 'slot3' ? 'slot3' : null, `กำลังจำลอง: กำหนดเอง (ER ${rateVal.toFixed(2)}% | Yield ${yieldVal.toFixed(2)}%)`);
+      }
+    }
+
+    function bindSync(inputEl, sliderEl) {
+      inputEl.addEventListener('input', () => {
+        sliderEl.value = inputEl.value;
+        syncSlotHighlightFromInputs();
+        calculateAndRender();
+      });
+      sliderEl.addEventListener('input', () => {
+        inputEl.value = sliderEl.value;
+        syncSlotHighlightFromInputs();
+        calculateAndRender();
+      });
+    }
+
+    bindSync(monthlyInput, monthlySlider);
+    bindSync(initialInput, initialSlider);
+    bindSync(yearsInput, yearsSlider);
+    bindSync(rateInput, rateSlider);
+    bindSync(yieldInput, yieldSlider);
+
+    halfwayStopToggle.addEventListener('change', () => {
+      calculateAndRender();
+    });
+
+    slot1Btn.addEventListener('click', () => {
+      rateInput.value = 10.0;
+      rateSlider.value = 10.0;
+      yieldInput.value = 3.15;
+      yieldSlider.value = 3.15;
+      setActiveSlotUI('slot1', 'กำลังจำลอง: SCHD ย้อนหลัง (อนุรักษนิยม) (ER 10.00% | Yield 3.15%)');
+      calculateAndRender();
+    });
+
+    slot2Btn.addEventListener('click', () => {
+      rateInput.value = 8.9;
+      rateSlider.value = 8.9;
+      yieldInput.value = 3.15;
+      yieldSlider.value = 3.15;
+      setActiveSlotUI('slot2', 'กำลังจำลอง: SCHD Forward Test (ER 8.90% | Yield 3.15%)');
+      calculateAndRender();
+    });
+
+    otherAssetSelect.addEventListener('change', () => {
+      const opt = otherAssetSelect.options[otherAssetSelect.selectedIndex];
+      if (!opt || !opt.value) return;
+      const assetName = opt.value;
+      const er = parseFloat(opt.dataset.er);
+      const yld = parseFloat(opt.dataset.yield);
+
+      rateInput.value = er;
+      rateSlider.value = er;
+      yieldInput.value = yld;
+      yieldSlider.value = yld;
+
+      slot3MetaBadge.textContent = `${assetName} • Yield ${yld.toFixed(2)}%`;
+      setActiveSlotUI('slot3', `กำลังจำลอง: ${assetName} (ER ${er.toFixed(2)}% | Yield ${yld.toFixed(2)}%)`);
+      calculateAndRender();
+    });
+
+    function resetToBookDefault() {
+      monthlyInput.value = 8500;
+      monthlySlider.value = 8500;
+      initialInput.value = 0;
+      initialSlider.value = 0;
+      yearsInput.value = 30;
+      yearsSlider.value = 30;
+      rateInput.value = 8.9;
+      rateSlider.value = 8.9;
+      yieldInput.value = 3.15;
+      yieldSlider.value = 3.15;
+      halfwayStopToggle.checked = false;
+      setActiveSlotUI('slot2', 'กำลังจำลอง: SCHD Forward Test (ER 8.90% | Yield 3.15%)');
+      calculateAndRender();
+    }
+
+    function simulateDca(monthly, initial, years, annualRate, divYieldRate, stopAtHalfway) {
+      const monthlyRate = Math.pow(1 + annualRate, 1 / 12) - 1;
+      const totalMonths = years * 12;
+      const stopMonth = stopAtHalfway ? Math.floor(totalMonths / 2) : totalMonths;
+
+      let balance = initial;
+      let principal = initial;
+      const yearlyData = [];
+
+      for (let m = 1; m <= totalMonths; m++) {
+        const isContributing = m <= stopMonth;
+        const contribution = isContributing ? monthly : 0;
+        balance = (balance + contribution) * (1 + monthlyRate);
+        principal += contribution;
+
+        if (m % 12 === 0) {
+          const yr = m / 12;
+          yearlyData.push({
+            year: yr,
+            principal: principal,
+            gain: balance - principal,
+            annualDiv: balance * divYieldRate,
+            balance: balance,
+            isStoppedYear: stopAtHalfway && m > stopMonth
+          });
+        }
+      }
+      return { balance, principal, yearlyData };
+    }
+
+    function calculateAndRender() {
+      const monthly = Math.max(0, parseFloat(monthlyInput.value) || 0);
+      const initial = Math.max(0, parseFloat(initialInput.value) || 0);
+      const years = Math.min(50, Math.max(1, parseInt(yearsInput.value) || 1));
+      const annualRate = Math.max(0, parseFloat(rateInput.value) || 0) / 100;
+      const divYieldPct = Math.max(0, parseFloat(yieldInput.value) || 0);
+      const divYieldRate = divYieldPct / 100;
+      const stopAtHalfway = halfwayStopToggle.checked;
+
+      const halfYearDisplay = Math.max(0.5, years / 2);
+      document.getElementById('halfwaySubtext').innerHTML =
+        `เติมเงินถึงปีที่ <span class="font-bold text-blue-600">${halfYearDisplay}</span> แล้วหยุดเติม ปล่อยให้ปันผลและดอกเบี้ยทบต้นทำงานต่อจนจบ`;
+
+      const activeSim = simulateDca(monthly, initial, years, annualRate, divYieldRate, stopAtHalfway);
+      const fullSim = simulateDca(monthly, initial, years, annualRate, divYieldRate, false);
+
+      const finalBalance = activeSim.balance;
+      const finalPrincipal = activeSim.principal;
+      const finalGain = finalBalance - finalPrincipal;
+      const multiplier = finalPrincipal > 0 ? (finalBalance / finalPrincipal).toFixed(2) : '0.00';
+      const principalPct = finalBalance > 0 ? ((finalPrincipal / finalBalance) * 100).toFixed(1) : '0.0';
+      const gainPct = finalBalance > 0 ? ((finalGain / finalBalance) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('totalValueDisplay').textContent = formatTHB(finalBalance);
+      document.getElementById('multiplierDisplay').textContent = `เติบโต ${multiplier} เท่าของเงินต้น`;
+      document.getElementById('totalPrincipalDisplay').textContent = formatTHB(finalPrincipal);
+      document.getElementById('principalPctDisplay').textContent = `คิดเป็น ${principalPct}% ของพอร์ตรวม`;
+      document.getElementById('totalGainDisplay').textContent = '+' + formatTHB(finalGain);
+      document.getElementById('gainPctDisplay').textContent = `คิดเป็น ${gainPct}% ของพอร์ตรวม`;
+
+      const compareBox = document.getElementById('halfwayCompareBox');
+      const stopLegend = document.getElementById('stopChartLegend');
+      if (stopAtHalfway) {
+        compareBox.classList.remove('hidden');
+        stopLegend.classList.remove('hidden');
+        stopLegend.classList.add('flex');
+        document.getElementById('principalLabel').textContent = `เงินต้นสะสม (เติมถึงปีที่ ${halfYearDisplay})`;
+
+        const savedPrincipal = fullSim.principal - activeSim.principal;
+        const portfolioDiff = fullSim.balance - activeSim.balance;
+        document.getElementById('savedPrincipalText').textContent = formatTHB(savedPrincipal);
+        document.getElementById('fullDcaDiffText').textContent = formatTHB(portfolioDiff);
+      } else {
+        compareBox.classList.add('hidden');
+        stopLegend.classList.add('hidden');
+        stopLegend.classList.remove('flex');
+        document.getElementById('principalLabel').textContent = 'เงินต้นสะสมทั้งหมด';
+      }
+
+      const estAnnualDiv = finalBalance * divYieldRate;
+      const estMonthlyDiv = estAnnualDiv / 12;
+      document.getElementById('yieldBannerLabel').textContent = `${divYieldPct.toFixed(2)}%`;
+      document.getElementById('monthlyDivDisplay').textContent = formatTHB(estMonthlyDiv) + ' / เดือน';
+      document.getElementById('yearlyDivDisplay').textContent = formatTHB(estAnnualDiv);
+
+      const quoteEl = document.getElementById('kingQuote');
+      if (stopAtHalfway) {
+        quoteEl.textContent = `“เห็นไหมครับคุณ! แม้จะหยุดเติมเงินตอนปีที่ ${halfYearDisplay} แต่เงินก้อนแรกที่สร้างไว้ยังคงผลิตปันผลและเติบโตทบต้นต่อจนจบปีที่ ${years} ได้อย่างน่าทึ่ง!”`;
+      } else if (years >= 25) {
+        quoteEl.textContent = `“การลงทุนต่อเนื่อง ${years} ปี คือจุดที่พลังของดอกเบี้ยทบต้นทำงานหนักกว่าตัวเราเอง สัดส่วนกำไรทบต้นแซงเงินต้นไปไกลแล้วครับคุณ!”`;
+      } else {
+        quoteEl.textContent = `“ไม่ต้องรอให้รวยก่อนถึงจะเริ่มลงทุน แต่จงเริ่มลงทุนอย่างมีวินัยตั้งแต่วันนี้ แล้วปล่อยให้เวลาและเงินปันผลทำงานแทนคุณครับคุณ!”`;
+      }
+
+      const labels = activeSim.yearlyData.map(d => 'ปีที่ ' + d.year);
+      const balanceSeries = activeSim.yearlyData.map(d => Math.round(d.balance));
+      const principalSeries = activeSim.yearlyData.map(d => Math.round(d.principal));
+      const stopYearFloor = Math.floor(years / 2);
+
+      updateChart(labels, balanceSeries, principalSeries, stopAtHalfway ? stopYearFloor : null);
+      updateTable(activeSim.yearlyData);
+    }
+
+    function updateChart(labels, balanceSeries, principalSeries, stopYear) {
+      const ctx = document.getElementById('dcaChart').getContext('2d');
+      if (dcaChart) {
+        dcaChart.destroy();
+      }
+
+      const pointRadii = labels.map((_, idx) => (stopYear !== null && (idx + 1) === stopYear) ? 6 : 0);
+      const pointColors = labels.map((_, idx) => (stopYear !== null && (idx + 1) === stopYear) ? '#EB5215' : '#2563EB');
+
+      dcaChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'มูลค่าพอร์ตรวม (บาท)',
+              data: balanceSeries,
+              borderColor: '#2563EB',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3,
+              pointRadius: pointRadii,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: '#FFFFFF',
+              pointBorderWidth: 2,
+              pointHoverRadius: 6
+            },
+            {
+              label: 'เงินต้นสะสม (บาท)',
+              data: principalSeries,
+              borderColor: '#E8A612',
+              backgroundColor: 'rgba(232, 166, 18, 0.16)',
+              borderWidth: 2.5,
+              borderDash: [5, 5],
+              fill: true,
+              tension: 0.1,
+              pointRadius: 0,
+              pointHoverRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              titleFont: { family: 'Prompt', size: 12 },
+              bodyFont: { family: 'Prompt', size: 12 },
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                afterTitle: function(items) {
+                  if (stopYear !== null && items[0] && (items[0].dataIndex + 1) === stopYear) {
+                    return '★ หยุดเติมเงิน DCA หลังจบปีนี้';
+                  }
+                  return '';
+                },
+                label: function(context) {
+                  return context.dataset.label + ': ฿' + context.parsed.y.toLocaleString('en-US');
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { family: 'Prompt', size: 11 },
+                color: '#64748B',
+                maxTicksLimit: 8
+              }
+            },
+            y: {
+              border: { display: false },
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { family: 'Prompt', size: 11 },
+                color: '#64748B',
+                callback: function(value) {
+                  if (value >= 1000000) return '฿' + (value / 1000000).toFixed(1) + 'M';
+                  if (value >= 1000) return '฿' + (value / 1000).toFixed(0) + 'K';
+                  return '฿' + value;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTable(data) {
+      const tbody = document.getElementById('yearlyTableBody');
+      tbody.innerHTML = data.map(row => `
+        <tr class="hover:bg-slate-50/80 transition ${row.isStoppedYear ? 'bg-amber-50/30' : ''}">
+          <td class="py-2.5 px-4 font-semibold text-slate-800">ปีที่ ${row.year}</td>
+          <td class="py-2.5 px-4 text-xs">
+            ${row.isStoppedYear
+              ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-[#EB5215] font-medium">หยุดเติมเงิน (ปล่อยทบต้น)</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 font-medium">DCA ต่อเนื่อง</span>'}
+          </td>
+          <td class="py-2.5 px-4 text-right text-slate-600">${formatTHB(row.principal)}</td>
+          <td class="py-2.5 px-4 text-right text-emerald-600 font-medium">+${formatTHB(row.gain)}</td>
+          <td class="py-2.5 px-4 text-right text-amber-700 font-medium">${formatTHB(row.annualDiv)}</td>
+          <td class="py-2.5 px-4 text-right font-bold text-blue-600">${formatTHB(row.balance)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleTable() {
+      const wrapper = document.getElementById('tableWrapper');
+      const btnText = document.getElementById('tableToggleText');
+      if (wrapper.classList.contains('hidden')) {
+        wrapper.classList.remove('hidden');
+        btnText.textContent = 'ซ่อนตาราง ▲';
+      } else {
+        wrapper.classList.add('hidden');
+        btnText.textContent = 'แสดงตาราง ▼';
+      }
+    }
+
+    calculateAndRender();
+  </script>
+</body>
+</html>
