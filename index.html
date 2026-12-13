@@ -454,6 +454,11 @@
         sliderEl.value = inputEl.value;
         syncSlotHighlightFromInputs();
         calculateAndRender();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        calculateAndRender();
+      });
+    }
       });
       sliderEl.addEventListener('input', () => {
         inputEl.value = sliderEl.value;
@@ -632,6 +637,7 @@
         dcaChart.destroy();
       }
 
+      const isMobile = window.innerWidth < 640;
       const pointRadii = labels.map((_, idx) => (stopYear !== null && (idx + 1) === stopYear) ? 6 : 0);
       const pointColors = labels.map((_, idx) => (stopYear !== null && (idx + 1) === stopYear) ? '#EB5215' : '#2563EB');
 
@@ -673,8 +679,8 @@
           maintainAspectRatio: false,
           layout: {
             padding: {
-              left: window.innerWidth < 640 ? 8 : 0,
-              right: window.innerWidth < 640 ? 12 : 6,
+              left: isMobile ? 2 : 0,
+              right: isMobile ? 12 : 6,
               top: 6
             }
           },
@@ -707,9 +713,9 @@
             x: {
               grid: { display: false },
               ticks: {
-                font: { family: 'Prompt', size: window.innerWidth < 640 ? 10 : 11 },
+                font: { family: 'Prompt', size: isMobile ? 10 : 11 },
                 color: '#64748B',
-                maxTicksLimit: window.innerWidth < 640 ? 5 : 8,
+                maxTicksLimit: isMobile ? 5 : 8,
                 maxRotation: 0,
                 autoSkip: true
               }
@@ -718,15 +724,15 @@
               border: { display: false },
               grid: { color: '#F1F5F9' },
               afterFit: function(scaleInstance) {
-                if (window.innerWidth < 640) {
-                  scaleInstance.width = Math.max(scaleInstance.width, 58);
+                if (isMobile) {
+                  scaleInstance.width = Math.max(scaleInstance.width, 42);
                 }
               },
               ticks: {
-                font: { family: 'Prompt', size: window.innerWidth < 640 ? 10 : 11 },
+                font: { family: 'Prompt', size: isMobile ? 10 : 11 },
                 color: '#64748B',
-                padding: window.innerWidth < 640 ? 6 : 4,
-                maxTicksLimit: window.innerWidth < 640 ? 5 : 6,
+                padding: isMobile ? 4 : 4,
+                maxTicksLimit: isMobile ? 5 : 6,
                 callback: function(value) {
                   if (value === 0) return '฿0';
                   if (value >= 1000000) {
