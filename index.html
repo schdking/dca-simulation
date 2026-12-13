@@ -328,8 +328,12 @@
               </span>
             </div>
           </div>
-          <div class="relative w-full h-64 sm:h-72 overflow-visible">
-            <canvas id="dcaChart"></canvas>
+          <div class="flex items-stretch w-full h-64 sm:h-72">
+            <!-- Dedicated crisp HTML Y-axis column for mobile (<640px) aligned pixel-for-pixel with Chart.js gridlines -->
+            <div id="mobileYAxisCol" class="relative block sm:hidden shrink-0 select-none text-[10px] font-medium text-slate-500" style="width: 40px;"></div>
+            <div class="relative flex-1 min-w-0 h-full">
+              <canvas id="dcaChart"></canvas>
+            </div>
           </div>
         </div>
 
@@ -454,11 +458,6 @@
         sliderEl.value = inputEl.value;
         syncSlotHighlightFromInputs();
         calculateAndRender();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        calculateAndRender();
-      });
-    }
       });
       sliderEl.addEventListener('input', () => {
         inputEl.value = sliderEl.value;
@@ -631,6 +630,38 @@
       updateTable(activeSim.yearlyData);
     }
 
+    function formatCompactTHB(value) {
+      if (value === 0) return '฿0';
+      if (value >= 1000000) {
+        const m = value / 1000000;
+        const s = Number.isInteger(m) ? m.toFixed(0) : m.toFixed(1).replace(/\.0$/, '');
+        return '฿' + s + 'M';
+      }
+      if (value >= 1000) {
+        return '฿' + Math.round(value / 1000) + 'K';
+      }
+      return '฿' + Math.round(value).toLocaleString('en-US');
+    }
+
+    function renderMobileYAxisLabels(chart) {
+      const col = document.getElementById('mobileYAxisCol');
+      if (!col || !chart || !chart.scales || !chart.scales.y) return;
+      if (window.innerWidth >= 640) {
+        col.innerHTML = '';
+        return;
+      }
+      const yScale = chart.scales.y;
+      const ticks = yScale.ticks || [];
+      if (!ticks.length) return;
+      let htmlStr = '';
+      for (let i = 0; i < ticks.length; i++) {
+        const yPos = yScale.getPixelForTick(i);
+        const lbl = formatCompactTHB(ticks[i].value);
+        htmlStr += `<div style="position:absolute; right:6px; top:${yPos}px; transform:translateY(-50%); white-space:nowrap; line-height:1;">${lbl}</div>`;
+      }
+      col.innerHTML = htmlStr;
+    }
+
     function updateChart(labels, balanceSeries, principalSeries, stopYear) {
       const ctx = document.getElementById('dcaChart').getContext('2d');
       if (dcaChart) {
@@ -679,8 +710,8 @@
           maintainAspectRatio: false,
           layout: {
             padding: {
-              left: isMobile ? 2 : 0,
-              right: isMobile ? 12 : 6,
+              left: 2,
+              right: isMobile ? 10 : 6,
               top: 6
             }
           },
@@ -723,32 +754,28 @@
             y: {
               border: { display: false },
               grid: { color: '#F1F5F9' },
-              afterFit: function(scaleInstance) {
-                if (isMobile) {
-                  scaleInstance.width = Math.max(scaleInstance.width, 42);
-                }
-              },
               ticks: {
-                font: { family: 'Prompt', size: isMobile ? 10 : 11 },
+                display: !isMobile,
+                font: { family: 'Prompt', size: 11 },
                 color: '#64748B',
-                padding: isMobile ? 4 : 4,
+                padding: 4,
                 maxTicksLimit: isMobile ? 5 : 6,
                 callback: function(value) {
-                  if (value === 0) return '฿0';
-                  if (value >= 1000000) {
-                    const m = value / 1000000;
-                    const s = Number.isInteger(m) ? m.toFixed(0) : m.toFixed(1).replace(/\.0$/, '');
-                    return '฿' + s + 'M';
-                  }
-                  if (value >= 1000) {
-                    return '฿' + Math.round(value / 1000) + 'K';
-                  }
-                  return '฿' + Math.round(value).toLocaleString('en-US');
+                  return formatCompactTHB(value);
                 }
               }
             }
           }
-        }
+        },
+        plugins: [{
+          id: 'syncMobileYAxis',
+          afterLayout: function(chart) {
+            renderMobileYAxisLabels(chart);
+          },
+          afterRender: function(chart) {
+            renderMobileYAxisLabels(chart);
+          }
+        }]
       });
     }
 
@@ -782,7 +809,20 @@
       }
     }
 
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        calculateAndRender();
+      }, 150);
+    });
+
     calculateAndRender();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        calculateAndRender();
+      });
+    }
   </script>
 </body>
 </html>
