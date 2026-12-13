@@ -328,7 +328,7 @@
               </span>
             </div>
           </div>
-          <div class="relative w-full h-64 sm:h-72">
+          <div class="relative w-full h-64 sm:h-72 overflow-visible">
             <canvas id="dcaChart"></canvas>
           </div>
         </div>
@@ -673,8 +673,9 @@
           maintainAspectRatio: false,
           layout: {
             padding: {
-              right: window.innerWidth < 640 ? 10 : 6,
-              top: 4
+              left: window.innerWidth < 640 ? 8 : 0,
+              right: window.innerWidth < 640 ? 12 : 6,
+              top: 6
             }
           },
           interaction: {
@@ -716,9 +717,15 @@
             y: {
               border: { display: false },
               grid: { color: '#F1F5F9' },
+              afterFit: function(scaleInstance) {
+                if (window.innerWidth < 640) {
+                  scaleInstance.width = Math.max(scaleInstance.width, 58);
+                }
+              },
               ticks: {
-                font: { family: 'Prompt', size: 11 },
+                font: { family: 'Prompt', size: window.innerWidth < 640 ? 10 : 11 },
                 color: '#64748B',
+                padding: window.innerWidth < 640 ? 6 : 4,
                 maxTicksLimit: window.innerWidth < 640 ? 5 : 6,
                 callback: function(value) {
                   if (value === 0) return '฿0';
